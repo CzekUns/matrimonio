@@ -25,9 +25,12 @@ async function googleToken(env){
   return data.access_token;
 }
 async function boundedBlob(req,expected,max){
-  const announced=Number(req.headers.get("Content-Length"));
-  if(!Number.isSafeInteger(announced)||announced!==expected||announced>max)
-    throw Error("Dimensione file non valida");
+  const announcedHeader=req.headers.get("Content-Length");
+  if(announcedHeader!==null){
+    const announced=Number(announcedHeader);
+    if(!Number.isSafeInteger(announced)||announced!==expected||announced>max)
+      throw Error("Dimensione file non valida");
+  }
   if(!req.body)throw Error("File mancante");
   const reader=req.body.getReader(), chunks=[];
   let total=0;
@@ -123,7 +126,7 @@ export async function mediaRoute(req,env,user){
     const duration=kind==="video"?Number(body.duration_ms):null;
     if(kind==="video"&&(!Number.isInteger(duration)||duration<1||duration>60000))
       return error("Il video deve avere durata massima di 60 secondi",422);
-    const count=await env.DB.prepare("SELECT COUNT(*) AS n FROM posts WHERE user_id=? AND status IN ('pending','processing')")
+    const count=await env.DB.prepare("SELECT COUNT(*) AS n FROM posts WHERE user_id=? AND status IN ('pending','processing') AND created_at>=datetime('now','-1 hour')")
       .bind(user.id).first();
     if((count?.n||0)>=5)return error("Hai già cinque caricamenti in preparazione",429);
     const id=crypto.randomUUID();
@@ -167,7 +170,7 @@ export async function mediaRoute(req,env,user){
       return json({id,status,saved_in_drive:true,needs_verification:post.kind==="video"},201);
     }catch(e){
       console.error("Media upload error:",e?.message);
-      await env.DB.prepare("UPDATE posts SET status='pending' WHERE id=? AND original_drive_id IS NULL")
+      await env.DB.prepare("UPDATE posts SET status='failed' WHERE id=? AND original_drive_id IS NULL")
         .bind(id).run();
       return error("Salvataggio non confermato. Riprova il caricamento.",502);
     }
