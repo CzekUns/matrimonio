@@ -107,6 +107,11 @@ export async function mediaRoute(req,env,user){
   if(path==="/api/uploads/capabilities"&&method==="GET")
     return json({photo:driveReady(env),video:driveReady(env),audio:false,
       destination:driveReady(env)?"google-drive":"not-connected",video_verification:"drive-metadata"});
+  if(path==="/api/uploads/mine"&&method==="GET"){
+    const rows=await env.DB.prepare("SELECT id,kind,status FROM posts WHERE user_id=? AND status='processing' AND original_drive_id IS NOT NULL ORDER BY created_at DESC LIMIT 5")
+      .bind(user.id).all();
+    return json({uploads:rows.results||[]});
+  }
   if(path==="/api/uploads/init"&&method==="POST"){
     if(!driveReady(env))return error("Archivio Drive non ancora collegato. Nessun contenuto è stato salvato.",503);
     const body=await requestJson(req);
