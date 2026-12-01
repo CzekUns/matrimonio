@@ -8,7 +8,7 @@ Progetto per un social privato del matrimonio, fino a **200 invitati**, accesso 
 
 **[Apri la PWA Matrimonio](https://matrimonio-social.ciemmeserramentisrls.workers.dev/)**
 
-Il pulsante *Esplora la demo* permette di provare la navigazione e la fotocamera. I post demo sono **solo locali e temporanei**. Cloudflare D1 è online ma inviti, archiviazione e notifiche sono ancora da attivare. [Test pubblico HTTP](https://github.com/CzekUns/matrimonio/actions/workflows/smoke-cloudflare.yml).
+Il pulsante *Esplora la demo* permette di provare la navigazione e la fotocamera. I post demo sono **solo locali e temporanei**. D1 è online e un invito organizzatore di prova è stato emesso. La pipeline foto/video Drive è [predisposta](docs/MEDIA_PIPELINE.md), ma **non salva ancora online** finché non si completa OAuth Google; Wistia e push restano da attivare. [Test pubblico HTTP](https://github.com/CzekUns/matrimonio/actions/workflows/smoke-cloudflare.yml).
 
 ## Decisioni di prodotto
 
