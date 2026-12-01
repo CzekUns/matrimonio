@@ -18,12 +18,17 @@ jobs:
           HTTP_CODE=$(curl -sS --max-time 20 -o /tmp/me.json -w '%{http_code}' "$BASE/api/me")
           test "$HTTP_CODE" = "401"
           grep -q 'Accesso riservato' /tmp/me.json
+          echo "Checking private media endpoints reject anonymous visitors..."
+          for URL in /api/uploads/capabilities /api/uploads/mine /api/media/00000000-0000-0000-0000-000000000000; do
+            HTTP_CODE=$(curl -sS --max-time 20 -o /tmp/private.json -w '%{http_code}' "$BASE$URL")
+            test "$HTTP_CODE" = "401"
+          done
           echo "Checking HTML..."
           curl -fsS --retry 5 --retry-delay 3 --max-time 20 "$BASE/" -o /tmp/index.html
           grep -q 'I nostri ricordi' /tmp/index.html
           echo "Checking frontend and manifest..."
           curl -fsS --retry 5 --retry-delay 3 --max-time 20 "$BASE/app.js" -o /tmp/app.js
-          grep -q 'apiAvailable' /tmp/app.js
+          grep -q 'mediaCapabilities' /tmp/app.js
           curl -fsS --retry 5 --retry-delay 3 --max-time 20 "$BASE/manifest.webmanifest" -o /tmp/manifest.webmanifest
           grep -q 'Ricordi' /tmp/manifest.webmanifest
           echo "Live worker and static frontend verified"
