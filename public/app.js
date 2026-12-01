@@ -275,7 +275,7 @@ async function initialize(){
     if(res.ok&&(await res.json()).service==="matrimonio-api")state.apiAvailable=true;
   }catch{/* front-end standalone, only demo available */}
   $("demo-enter").hidden=!state.demo;
-  $("welcome-status").textContent=state.apiAvailable?"Puoi accedere con un invito oppure esplorare la demo. Gli upload online non sono ancora attivi.":"Demo grafica: nessun account, archivio o upload reale è collegato.";
+  $("welcome-status").textContent=state.apiAvailable?"Puoi accedere con un invito oppure esplorare la demo. La disponibilità dei salvataggi verrà verificata dopo l’accesso.":"Demo grafica: nessun account, archivio o upload reale è collegato.";
   if(state.apiAvailable){try{const result=await api("/me");state.demo=false;enter(result.user);await refreshLive();}catch{/* login richiesto */}}
 }
 $("invite-form").addEventListener("submit",async e=>{
