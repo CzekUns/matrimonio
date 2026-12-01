@@ -17,5 +17,6 @@ jobs:
           node --check public/sw.js
           node --check worker/src/index.js
           node --check scripts/generate-guests.mjs
+          node --check scripts/check-wistia.mjs
       - name: API smoke tests
         run: node --test tests/*.test.mjs
