@@ -36,6 +36,9 @@ NON ATTIVO: Drive, Wistia, media upload persistenti, push, QR reali e test 200 s
 - https://github.com/CzekUns/matrimonio/issues/6 — push e permessi
 - https://github.com/CzekUns/matrimonio/issues/7 — deploy e collaudo
 
+## Aggiornamento Wistia (1 dicembre 2026)
+La ricerca documentale e il protocollo di prova sono in [docs/WISTIA_VERIFICATION.md](WISTIA_VERIFICATION.md). Piano Free e API documentati, ma **nessun account collegato**, privacy video non garantita da allowlist dominio; script di diagnostica API read-only in scripts/check-wistia.mjs. Prima del GO serve test upload + playback su account Free reale e decisione sulla privacy.
+
 ## Priorità
 Prima #1, test di #2, verifica Wistia #4, configurazione iniziale #7. Poi #3 e #5; infine #6 e QA finale #7. Non pubblicare clip reali prima che privacy/accessi siano validati.
 
