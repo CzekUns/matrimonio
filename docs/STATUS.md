@@ -7,15 +7,15 @@ Data baseline: 18 novembre 2026. Repo: CzekUns/matrimonio. Branch principale: ma
 | Landing/PWA visuale basic | Worker pubblicato e endpoint HTTP raggiungibile da GitHub Actions; test shell da rifinire |
 | Demo UI feed, navigazione, avvisi | Implementati, dati solo in memoria |
 | Acquisizione foto, video <=60s, audio | Codice browser scritto; nessuna prova su smartphone reale |
-| Anteprima / pubblicazione | Anteprima reale; pubblicazione SOLO nella demo locale |
+| Anteprima / pubblicazione | Demo locale attiva; live si abilita automaticamente solo dopo setup Google Drive, senza pubblicare video di durata non verificata |
 | Manifest + cache shell | Codice implementato, test installabilità da fare |
 | API Cloudflare D1 | Worker versione 1 pubblicata con binding D1; /api/health risponde 200 dall'esterno |
 | Codici monouso + sessioni HttpOnly | INVITE_PEPPER configurato in Cloudflare e 1 codice di prova organizzatore creato in D1; login live sul telefono da verificare |
 | Generatore locale inviti | Script scritto; dati reali non generati |
-| Feed persistente media | NON implementato; endpoint read-only |
-| Google Drive originali | NON collegato |
+| Feed persistente media | Endpoint e streaming autenticato Drive implementati nel codice, senza contenuti finché OAuth Drive non è configurato |
+| Google Drive originali | Pipeline OAuth server-side + upload resumable implementata e distribuita, ma nessuna credenziale OAuth/cartella configurata: salvataggio disabilitato |
 | Wistia streaming video | NON collegato, privacy da valutare |
-| Immagini e audio leggeri sul feed | NON implementati |
+| Foto nel feed | Foto via proxy Drive autenticato implementate, da collaudare con OAuth reale; thumbnail/audio live non implementati |
 | Avvisi organizer/helper | API scritta, push NON implementata |
 | Notifiche push | NON implementate |
 | Simulazione 200 invitati | NON eseguita |
@@ -50,6 +50,17 @@ Copertura eseguita: sintassi del frontend, worker e script generatore; smoke tes
 - **Da verificare su browser reale:** primo riscatto codice, cookie HttpOnly persistente, successivo accesso e pubblicazione di un avviso D1.
 - Nessun caricamento reale di foto/video/audio: il tasto Pubblica è disabilitato in modalità live, archivi Drive/Wistia ancora non collegati.
 - Attenzione: il pepper generato è conservato esclusivamente in Cloudflare (scrittura-only). Per generare in futuro 200 codici col vecchio script locale servirà **pianificare una rotazione del pepper con nuovo seed**, oppure implementare la generazione server-side autenticata usando lo stesso secret; NON tentare di recuperare o divulgare il secret.
+
+## Pipeline foto/video predisposta — 1 dicembre 2026
+- Implementati `worker/src/media.js`, autenticazione su ogni endpoint, limite JPEG 12 MiB e WebM/MP4 25 MiB, verifica iniziale MIME/firma, sessione upload resumable server-side Google Drive.
+- `upload_jobs` creato in **D1 produzione** (migrazione `worker/migrations/0002_media_upload_jobs.sql`) senza scrivere file multimediali nel database.
+- Foto: stato `published` solo dopo conferma Drive; accesso media via `/api/media/:id`, protetto dal cookie e senza URL Drive pubblici.
+- Video: stato `processing` finché Google Drive non restituisce `videoMediaMetadata.durationMillis <= 60000`; se manca, **non** si pubblica; se supera 60s, `failed`. Distribuzione protetta via Drive, non ancora low-res Wistia.
+- Frontend PWA aggiornato: in demo continua a non salvare; in login live il pulsante Pubblica è abilitato solo se `/api/uploads/capabilities` segnala Drive configurato. Notifiche di upload e riconciliazione video pending.
+- Worker `matrimonio-social` **aggiornato in produzione**, versione `eb522ba7-7983-45df-b9ca-eacc1323c209` al 100%, mantenuto segreto `INVITE_PEPPER` e binding D1.
+- Test con mock Drive su GitHub Actions **SUCCESS**: foto, durata video, blocchi senza credenziali, isolamento ospiti. Le prove HTTP esterne con i nuovi endpoint richiedono workflow smoke aggiornato.
+- **BLOCCANTE:** non sono stati configurati `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` e `DRIVE_FOLDER_ID`. Nessun upload reale su Google Drive o video su Wistia. L'app **non salva foto/video online** finché non viene collegato Drive.
+- Guida: [docs/MEDIA_PIPELINE.md](MEDIA_PIPELINE.md). Da testare su smartphone reali prima di usare filmati degli invitati.
 
 ## Prossima azione
 Pubblicare demo HTTPS su Vercel oppure static assets Cloudflare; iniziare issue #1 e #4. Il sistema non è pronto per un evento reale.
