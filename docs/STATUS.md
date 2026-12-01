@@ -4,13 +4,13 @@ Data baseline: 18 novembre 2026. Repo: CzekUns/matrimonio. Branch principale: ma
 
 | Funzione | Stato reale |
 |---|---|
-| Landing/PWA visuale basic | Codice implementato, deploy pubblico non verificato |
+| Landing/PWA visuale basic | Prima versione Worker caricata e route workers.dev abilitata; HTTP esterno da convalidare tramite smoke test |
 | Demo UI feed, navigazione, avvisi | Implementati, dati solo in memoria |
 | Acquisizione foto, video <=60s, audio | Codice browser scritto; nessuna prova su smartphone reale |
 | Anteprima / pubblicazione | Anteprima reale; pubblicazione SOLO nella demo locale |
 | Manifest + cache shell | Codice implementato, test installabilità da fare |
-| API Cloudflare D1 | Codice scritto, non configurato su account Cloudflare |
-| Codici monouso + sessioni HttpOnly | Codice predisposto, non testato in produzione |
+| API Cloudflare D1 | Worker versione 1 pubblicata con binding DB sull'account dedicato; URL da collaudare |
+| Codici monouso + sessioni HttpOnly | Schema D1 attivo e Worker caricato; INVITE_PEPPER e inviti NON ancora creati |
 | Generatore locale inviti | Script scritto; dati reali non generati |
 | Feed persistente media | NON implementato; endpoint read-only |
 | Google Drive originali | NON collegato |
@@ -31,6 +31,16 @@ Copertura eseguita: sintassi del frontend, worker e script generatore; smoke tes
 - Creato script read-only [scripts/check-wistia.mjs](../scripts/check-wistia.mjs) per provare l'accesso a un account Free con un token privato. **Non eseguito su account reale** (non collegato).
 - **BLOCCANTE:** la restrizione per dominio Wistia non applica ACL per utente autenticato; Advanced Video Playback Protection è Enterprise. Da decidere il livello di riservatezza richiesto, e da collaudare un video fittizio prima del GO.
 - Nessun token/API Wistia/streaming/upload remoto verificato. Conservare stato "NON collegato".
+
+## Deploy Cloudflare — 1 dicembre 2026
+- Account dedicato: "Ciemmeserramentisrls@gmail.com's Account" (non aggiungere altri progetti).
+- Creato D1 **matrimonio-db**, id `0f43b94d-c3d1-48a8-8141-be8a2f0cf737`, primaria in **WEUR**, e applicato lo schema di `worker/schema.sql`: users, invite_codes, sessions, posts, announcements, push_subscriptions.
+- Caricato Worker **matrimonio-social** e abilitato `workers.dev`; Cloudflare API conferma deployment attivo al 100%, versione `21470efa-bae2-45dd-960e-2234c5866c02`.
+- URL previsto: https://matrimonio-social.ciemmeserramentisrls.workers.dev
+- Nel primo deploy i 6 file statici di `public/` sono stati incorporati nel modulo Worker tramite upload API (perché il connettore non consente l'header JWT richiesto dal protocollo di upload asset). **Il codice sorgente resta in GitHub**; i successivi deploy tramite Wrangler useranno `assets.directory`.
+- NON dichiarare pubblicazione HTTP esterna verificata finché il workflow `.github/workflows/smoke-cloudflare.yml` non risulta verde. L'accesso esterno non è stato verificabile dai tool browser disponibili.
+- Non è stato impostato `INVITE_PEPPER` e non sono stati emessi QR; il frontend consente una demo locale anche con API online.
+- Nessun upload Google Drive/Wistia, Web Push o dati reali: la webapp è una preview pubblica, **non** il social privato pronto.
 
 ## Prossima azione
 Pubblicare demo HTTPS su Vercel oppure static assets Cloudflare; iniziare issue #1 e #4. Il sistema non è pronto per un evento reale.
