@@ -15,8 +15,11 @@ jobs:
           curl -fsS --retry 5 --retry-delay 3 --max-time 20 "$BASE/api/health" | tee /tmp/health.json
           grep -q '"service":"matrimonio-api"' /tmp/health.json
           echo "Checking HTML..."
-          curl -fsS --retry 5 --retry-delay 3 --max-time 20 "$BASE/" | grep -q 'I nostri ricordi'
+          curl -fsS --retry 5 --retry-delay 3 --max-time 20 "$BASE/" -o /tmp/index.html
+          grep -q 'I nostri ricordi' /tmp/index.html
           echo "Checking frontend and manifest..."
-          curl -fsS --retry 5 --retry-delay 3 --max-time 20 "$BASE/app.js" | grep -q 'apiAvailable'
-          curl -fsS --retry 5 --retry-delay 3 --max-time 20 "$BASE/manifest.webmanifest" | grep -q 'Ricordi'
+          curl -fsS --retry 5 --retry-delay 3 --max-time 20 "$BASE/app.js" -o /tmp/app.js
+          grep -q 'apiAvailable' /tmp/app.js
+          curl -fsS --retry 5 --retry-delay 3 --max-time 20 "$BASE/manifest.webmanifest" -o /tmp/manifest.webmanifest
+          grep -q 'Ricordi' /tmp/manifest.webmanifest
           echo "Live worker and static frontend verified"
