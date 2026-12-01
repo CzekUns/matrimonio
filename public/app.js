@@ -1,6 +1,6 @@
 const $ = (id) => document.getElementById(id);
 const state = {
-  demo: true, user: null, view: "feed", mode: "photo", stream: null,
+  demo: true, apiAvailable: false, user: null, view: "feed", mode: "photo", stream: null,
   recorder: null, chunks: [], timer: null, startedAt: 0, recording: false,
   facing: "environment", pending: null, pendingUrl: null, posts: [], alerts: []
 };
@@ -42,7 +42,7 @@ function enter(user) {
   renderProfile();renderFeed();renderAlerts();view("feed");
 }
 function logoutLocal() {
-  stopCamera();state.user=null;$("app").hidden=true;$("welcome").hidden=false;
+  stopCamera();state.user=null;state.demo=true;$("demo-enter").hidden=false;$("app").hidden=true;$("welcome").hidden=false;
 }
 function renderProfile() {
   if(!state.user)return;
@@ -214,17 +214,17 @@ async function initialize(){
   if(invite){$("invite-code").value=invite;history.replaceState(null,"",location.pathname+location.search);}
   try{
     const res=await fetch("/api/health",{cache:"no-store"});
-    if(res.ok&&(await res.json()).service==="matrimonio-api")state.demo=false;
+    if(res.ok&&(await res.json()).service==="matrimonio-api")state.apiAvailable=true;
   }catch{/* front-end standalone, only demo available */}
   $("demo-enter").hidden=!state.demo;
-  $("welcome-status").textContent=state.demo?"Demo grafica: nessun account, archivio o upload reale è collegato.":"Inserisci il codice ricevuto dagli organizzatori.";
-  if(!state.demo){try{const result=await api("/me");enter(result.user);await refreshLive();}catch{/* login richiesto */}}
+  $("welcome-status").textContent=state.apiAvailable?"Puoi accedere con un invito oppure esplorare la demo. Gli upload online non sono ancora attivi.":"Demo grafica: nessun account, archivio o upload reale è collegato.";
+  if(state.apiAvailable){try{const result=await api("/me");state.demo=false;enter(result.user);await refreshLive();}catch{/* login richiesto */}}
 }
 $("invite-form").addEventListener("submit",async e=>{
   e.preventDefault();
-  if(state.demo){toast("La demo non verifica codici: premi Esplora la demo.");return;}
+  if(!state.apiAvailable){toast("Il backend non è ancora collegato: usa Esplora la demo.");return;}
   const btn=e.currentTarget.querySelector("button");btn.disabled=true;
-  try{const data=await api("/auth/redeem",{method:"POST",body:JSON.stringify({code:$("invite-code").value.trim()})});enter(data.user);await refreshLive();}
+  try{const data=await api("/auth/redeem",{method:"POST",body:JSON.stringify({code:$("invite-code").value.trim()})});state.demo=false;enter(data.user);await refreshLive();}
   catch(err){toast(err.message);}
   finally{btn.disabled=false;}
 });
