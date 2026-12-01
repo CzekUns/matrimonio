@@ -11,21 +11,27 @@ Nessuna credenziale è attualmente inserita nel codice. I sistemi Google Drive, 
 
 Non usare la demo per la distribuzione dei QR agli invitati.
 
-## 2. Backend + sito sullo stesso dominio Cloudflare (consigliato)
+## 2. Backend + sito sullo stesso dominio Cloudflare (già inizializzato il 1 dicembre 2026)
+
+**È già stato creato** il database `matrimonio-db` sull'account Cloudflare dedicato, con ID `0f43b94d-c3d1-48a8-8141-be8a2f0cf737`. Lo schema SQL è già stato applicato. Il Worker `matrimonio-social` è già stato caricato e `workers.dev` attivato. Non crearne un secondo. L'URL previsto è https://matrimonio-social.ciemmeserramentisrls.workers.dev
+
+L'app pubblica è ancora un prototipo: inviti, Drive, Wistia e push non sono operativi. I comandi qui sotto servono per **riprodurre o aggiornare** il deployment, non per duplicare le risorse.
+
+### Comandi di manutenzione futura
 Richiede Node.js e accesso a Cloudflare.
 
 1. Clonare la repo e digitare npm install.
 2. Accedere con npx wrangler login.
-3. Creare D1 con npx wrangler d1 create matrimonio-db.
-4. Copiare ID D1 restituito dentro wrangler.jsonc, sostituendo REPLACE_WITH_D1_DATABASE_ID.
-5. Applicare schema con npm run db:remote. In locale usare npm run db:local.
+3. **Salta la creazione D1: esiste già.** Usa l'ID inserito in wrangler.jsonc.
+4. Verifica che il database_id di wrangler.jsonc corrisponda al D1 creato.
+5. Lo schema è già stato applicato in produzione; per future modifiche usare migrazioni additive, non reimportare utenti e non perdere dati. Per sviluppo locale npm run db:local.
 6. Creare una stringa segreta casuale lunga almeno 24 caratteri chiamata INVITE_PEPPER. Impostarla su Cloudflare con npx wrangler secret put INVITE_PEPPER.
 7. Usando ESATTAMENTE lo stesso valore di INVITE_PEPPER, generare localmente gli inviti:
    PowerShell: $env:INVITE_PEPPER="SEGRETO_PRIVATO"; npm run invites -- 200
    Bash: INVITE_PEPPER="SEGRETO_PRIVATO" npm run invites -- 200
 8. Lo script scrive private-output/inviti-import.sql e private-output/inviti-privati.csv. Questi sono RISERVATI e ignorati da Git.
 9. Importare database con npx wrangler d1 execute matrimonio-db --remote --file private-output/inviti-import.sql.
-10. Pubblicare con npm run deploy. L'URL workers.dev HTTPS servirà frontend + API sullo stesso dominio.
+10. **Per successivi aggiornamenti** pubblicare con npm run deploy, dopo test e con l'account Cloudflare corretto. La prima versione è già caricata direttamente via API.
 11. Provare /api/health, poi codice invito, poi ricarica pagina e logout. Un QR non deve poter essere riscattato due volte.
 12. Per stampare QR, usare per ogni codice l'indirizzo https://DOMINIO/#invite=CODICE. Sostituire l'URL placeholder presente nel CSV. Generare QR solo in un ambiente privato.
 
