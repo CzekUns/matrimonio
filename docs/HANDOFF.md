@@ -10,7 +10,7 @@ Sposi e una collaboratrice possono inviare avvisi, successivamente notifiche pus
 
 ## Stato del codice
 IMPLEMENTATO: interfaccia responsive e navigazione, demo esplicitamente locale, accesso demo, feed demo, avvisi demo; fotocamera in browser via getUserMedia, acquisizione JPEG, MediaRecorder video/audio, timer automatico di 60 secondi e anteprima. Manifest PWA e service worker per file statici.
-PREPARATO MA NON DEPLOYATO: Cloudflare Worker con lettura feed/avvisi, codici monouso, sessioni HttpOnly e ruoli organizer/helper, D1 schema, generatore locale inviti.
+DEPLOY CLOUDFARE 1 DICEMBRE: Worker matrimonio-social versione 1 caricata via API, route workers.dev abilitata, D1 matrimonio-db creato in WEUR e schema applicato. HTTP pubblico ancora da validare via test GitHub Actions; nessun invito/pepper caricato. Il generatore locale degli inviti è predisposto.
 NON ATTIVO: Drive, Wistia, media upload persistenti, push, QR reali e test 200 sessioni. Le immagini/video della demo non sopravvivono alla ricarica: è voluto e indicato nella UI.
 
 ## File principali
@@ -38,6 +38,9 @@ NON ATTIVO: Drive, Wistia, media upload persistenti, push, QR reali e test 200 s
 
 ## Aggiornamento Wistia (1 dicembre 2026)
 La ricerca documentale e il protocollo di prova sono in [docs/WISTIA_VERIFICATION.md](WISTIA_VERIFICATION.md). Piano Free e API documentati, ma **nessun account collegato**, privacy video non garantita da allowlist dominio; script di diagnostica API read-only in scripts/check-wistia.mjs. Prima del GO serve test upload + playback su account Free reale e decisione sulla privacy.
+
+## Deploy 1 dicembre 2026
+Cloudflare account dedicato; Worker https://matrimonio-social.ciemmeserramentisrls.workers.dev (route attivata, HTTP esterno ancora da validare). Database D1 matrimonio-db (ID nel wrangler.jsonc) con schema già applicato. Primo Worker pubblicato via API con file statici incorporati nel modulo; aggiornamenti futuri via Wrangler e Static Assets. Nessun segreto/invito è stato creato. Vedi docs/STATUS.md e docs/SETUP.md.
 
 ## Priorità
 Prima #1, test di #2, verifica Wistia #4, configurazione iniziale #7. Poi #3 e #5; infine #6 e QA finale #7. Non pubblicare clip reali prima che privacy/accessi siano validati.
