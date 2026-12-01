@@ -57,9 +57,10 @@ Copertura eseguita: sintassi del frontend, worker e script generatore; smoke tes
 - Foto: stato `published` solo dopo conferma Drive; accesso media via `/api/media/:id`, protetto dal cookie e senza URL Drive pubblici.
 - Video: stato `processing` finché Google Drive non restituisce `videoMediaMetadata.durationMillis <= 60000`; se manca, **non** si pubblica; se supera 60s, `failed`. Distribuzione protetta via Drive, non ancora low-res Wistia.
 - Frontend PWA aggiornato: in demo continua a non salvare; in login live il pulsante Pubblica è abilitato solo se `/api/uploads/capabilities` segnala Drive configurato. Notifiche di upload e riconciliazione video pending.
-- Worker `matrimonio-social` **aggiornato in produzione**, versione `eb522ba7-7983-45df-b9ca-eacc1323c209` al 100%, mantenuto segreto `INVITE_PEPPER` e binding D1.
+- Worker `matrimonio-social` **aggiornato in produzione**, versione `9cb87f9f-e631-4aca-b113-7ad32fbca176` al 100%, mantenuto segreto `INVITE_PEPPER` e binding D1.
 - Test con mock Drive su GitHub Actions **SUCCESS**: foto, durata video, blocchi senza credenziali, isolamento ospiti. Le prove HTTP esterne con i nuovi endpoint richiedono workflow smoke aggiornato.
 - **BLOCCANTE:** non sono stati configurati `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` e `DRIVE_FOLDER_ID`. Nessun upload reale su Google Drive o video su Wistia. L'app **non salva foto/video online** finché non viene collegato Drive.
+- Corretto l'upload da smartphone anche senza header Content-Length; un upload fallito passa a failed per consentire nuovi tentativi. GitHub CI con test mock e smoke HTTP degli endpoint media **SUCCESS**: https://github.com/CzekUns/matrimonio/actions/runs/46753373799 e https://github.com/CzekUns/matrimonio/actions/runs/46753373710.
 - Guida: [docs/MEDIA_PIPELINE.md](MEDIA_PIPELINE.md). Da testare su smartphone reali prima di usare filmati degli invitati.
 
 ## Prossima azione
