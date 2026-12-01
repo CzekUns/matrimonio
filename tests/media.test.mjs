@@ -105,6 +105,11 @@ test("photo is saved in Drive, published in D1 and privately proxied",async()=>{
     const rejected=await mediaRoute(makeReq("/api/uploads/"+id+"/content","POST",
       new Blob([bytes],{type:"image/jpeg"}),{"Content-Type":"image/jpeg","Content-Length":"64"}),env,user);
     assert.equal(rejected.status,409);
+    const second=await mediaRoute(makeReq("/api/uploads/init","POST",{kind:"photo",mime:"image/jpeg",size:64}),env,user);
+    const {id:secondId}=await second.json();
+    const withoutLength=await mediaRoute(makeReq("/api/uploads/"+secondId+"/content","POST",
+      new Blob([bytes],{type:"image/jpeg"}),{"Content-Type":"image/jpeg"}),env,user);
+    assert.equal(withoutLength.status,201,"Uploads without explicit Content-Length must still be size-checked and supported");
   }finally{restore();}
 });
 test("video is not published until Drive confirms duration <=60 seconds",async()=>{
@@ -146,4 +151,14 @@ test("guest cannot tamper with another guest's upload",async()=>{
   const {id}=await r.json();
   const other=await mediaRoute(makeReq("/api/uploads/"+id+"/status"),env,{id:"other",role:"guest"});
   assert.equal(other.status,403);
+});
+
+test("invalid image bytes fail without creating a published post",async()=>{
+  const db=fakeDatabase(),env={DB:db.DB,...creds};
+  const r=await mediaRoute(makeReq("/api/uploads/init","POST",{kind:"photo",mime:"image/jpeg",size:64}),env,user);
+  const {id}=await r.json();
+  const invalid=new Blob([new Uint8Array(64)],{type:"image/jpeg"});
+  const fail=await mediaRoute(makeReq("/api/uploads/"+id+"/content","POST",invalid,{"Content-Type":"image/jpeg"}),env,user);
+  assert.equal(fail.status,502);
+  assert.equal(db.posts.get(id).status,"failed");
 });
