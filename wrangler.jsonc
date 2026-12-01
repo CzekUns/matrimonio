@@ -1,6 +1,7 @@
 {
   // Sostituire l'ID dopo: npx wrangler d1 create matrimonio-db
   "name": "matrimonio-social",
+  "account_id": "deec429f9f33ffb267e7b81b34592328",
   "main": "./worker/src/index.js",
   "compatibility_date": "2026-11-18",
   "assets": {
