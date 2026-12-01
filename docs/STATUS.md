@@ -26,6 +26,12 @@ https://github.com/CzekUns/matrimonio/actions/runs/44411942244
 
 Copertura eseguita: sintassi del frontend, worker e script generatore; smoke test health, database mancante, riscatto QR monouso e permessi guest (DB simulato). Non equivale a test di deploy reale, Google Drive, Wistia o smartphone.
 
+## Wistia: verifica documentale del 1 dicembre 2026
+- Documentato su [docs/WISTIA_VERIFICATION.md](WISTIA_VERIFICATION.md) e issue #4 il quadro ufficiale Free: 25 GB storage, 200 GB bandwidth/mese, API upload/lettura non consumano credits AI, 600 richieste API/minuto.
+- Creato script read-only [scripts/check-wistia.mjs](../scripts/check-wistia.mjs) per provare l'accesso a un account Free con un token privato. **Non eseguito su account reale** (non collegato).
+- **BLOCCANTE:** la restrizione per dominio Wistia non applica ACL per utente autenticato; Advanced Video Playback Protection è Enterprise. Da decidere il livello di riservatezza richiesto, e da collaudare un video fittizio prima del GO.
+- Nessun token/API Wistia/streaming/upload remoto verificato. Conservare stato "NON collegato".
+
 ## Prossima azione
 Pubblicare demo HTTPS su Vercel oppure static assets Cloudflare; iniziare issue #1 e #4. Il sistema non è pronto per un evento reale.
 
