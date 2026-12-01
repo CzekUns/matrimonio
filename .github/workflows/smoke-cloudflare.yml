@@ -1,0 +1,22 @@
+name: Cloudflare live smoke test
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  verify-live:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check health and public demo
+        run: |
+          set -euo pipefail
+          BASE="https://matrimonio-social.ciemmeserramentisrls.workers.dev"
+          echo "Checking API health..."
+          curl -fsS --retry 5 --retry-delay 3 --max-time 20 "$BASE/api/health" | tee /tmp/health.json
+          grep -q '"service":"matrimonio-api"' /tmp/health.json
+          echo "Checking HTML..."
+          curl -fsS --retry 5 --retry-delay 3 --max-time 20 "$BASE/" | grep -q 'I nostri ricordi'
+          echo "Checking frontend and manifest..."
+          curl -fsS --retry 5 --retry-delay 3 --max-time 20 "$BASE/app.js" | grep -q 'apiAvailable'
+          curl -fsS --retry 5 --retry-delay 3 --max-time 20 "$BASE/manifest.webmanifest" | grep -q 'Ricordi'
+          echo "Live worker and static frontend verified"
