@@ -10,7 +10,7 @@ Data baseline: 18 novembre 2026. Repo: CzekUns/matrimonio. Branch principale: ma
 | Anteprima / pubblicazione | Anteprima reale; pubblicazione SOLO nella demo locale |
 | Manifest + cache shell | Codice implementato, test installabilità da fare |
 | API Cloudflare D1 | Worker versione 1 pubblicata con binding D1; /api/health risponde 200 dall'esterno |
-| Codici monouso + sessioni HttpOnly | Schema D1 attivo e Worker caricato; INVITE_PEPPER e inviti NON ancora creati |
+| Codici monouso + sessioni HttpOnly | INVITE_PEPPER configurato in Cloudflare e 1 codice di prova organizzatore creato in D1; login live sul telefono da verificare |
 | Generatore locale inviti | Script scritto; dati reali non generati |
 | Feed persistente media | NON implementato; endpoint read-only |
 | Google Drive originali | NON collegato |
@@ -41,6 +41,15 @@ Copertura eseguita: sintassi del frontend, worker e script generatore; smoke tes
 - **HTTP verificato via GitHub Actions**: GET /api/health ha restituito 200 con JSON service=matrimonio-api; alcune esecuzioni del controllo frontend sono risultate verdi e il test shell è stato corretto per eliminare falsi errori di pipe. Controllare il [workflow smoke](https://github.com/CzekUns/matrimonio/actions/workflows/smoke-cloudflare.yml) per l'ultima esecuzione. Il browser interno non può aprire l'URL workers.dev, non è un errore dell'hosting.
 - Non è stato impostato `INVITE_PEPPER` e non sono stati emessi QR; il frontend consente una demo locale anche con API online.
 - Nessun upload Google Drive/Wistia, Web Push o dati reali: la webapp è una preview pubblica, **non** il social privato pronto.
+
+
+## Test autenticazione e avvisi — 1 dicembre 2026
+- Segreto `INVITE_PEPPER` creato come **Worker Secret** Cloudflare, non presente nella repository.
+- Creato in D1 un solo utente `Organizzatore Test` con ruolo `organizer` e un codice casuale monouso, **non pubblicato in GitHub**.
+- Verificato lato Cloudflare: il codice è inutilizzato, il segreto esiste e la versione Worker aggiornata è distribuita al 100%.
+- **Da verificare su browser reale:** primo riscatto codice, cookie HttpOnly persistente, successivo accesso e pubblicazione di un avviso D1.
+- Nessun caricamento reale di foto/video/audio: il tasto Pubblica è disabilitato in modalità live, archivi Drive/Wistia ancora non collegati.
+- Attenzione: il pepper generato è conservato esclusivamente in Cloudflare (scrittura-only). Per generare in futuro 200 codici col vecchio script locale servirà **pianificare una rotazione del pepper con nuovo seed**, oppure implementare la generazione server-side autenticata usando lo stesso secret; NON tentare di recuperare o divulgare il secret.
 
 ## Prossima azione
 Pubblicare demo HTTPS su Vercel oppure static assets Cloudflare; iniziare issue #1 e #4. Il sistema non è pronto per un evento reale.
