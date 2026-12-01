@@ -1,3 +1,4 @@
+import {mediaRoute} from './media.js';
 /*
  * Matrimonio API - Cloudflare Workers + D1.
  * Production scope of this milestone: invitation redeem, sessions, read-only
@@ -74,9 +75,11 @@ async function route(req,env){
   const user=await currentUser(req,env);
   if(!user)return fail("Accesso riservato agli invitati",401);
   if(path==="/api/me"&&method==="GET")return json({user});
+  if(path.startsWith("/api/uploads/")||path.startsWith("/api/media/"))
+    return await mediaRoute(req,env,user) || fail("Endpoint media inesistente",404);
   if(path==="/api/feed"&&method==="GET"){
     const posts=await env.DB.prepare(
-      "SELECT posts.id,posts.kind,posts.caption,posts.media_url,posts.created_at,users.display_name AS user_name FROM posts JOIN users ON users.id=posts.user_id WHERE posts.status='published' ORDER BY posts.created_at DESC LIMIT 50"
+      "SELECT posts.id,posts.kind,posts.caption,CASE WHEN posts.original_drive_id IS NOT NULL THEN '/api/media/' || posts.id ELSE NULL END AS media_url,posts.created_at,users.display_name AS user_name FROM posts JOIN users ON users.id=posts.user_id WHERE posts.status='published' ORDER BY posts.created_at DESC LIMIT 50"
     ).all();
     return json({posts:posts.results||[]});
   }
