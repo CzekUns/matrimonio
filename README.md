@@ -2,7 +2,13 @@
 
 Progetto per un social privato del matrimonio, fino a **200 invitati**, accesso con QR/codice, feed cronologico, fotocamera interna, video limitati a 60 secondi, messaggi vocali e comunicazioni degli organizzatori.
 
-**Stato:** avvio del progetto (18 novembre 2026). La repo ospita un prototipo grafico e una base applicativa in sviluppo. **Non è ancora un servizio pronto per i 200 invitati.**
+**Stato (1 dicembre 2026):** prima demo pubblicata su Cloudflare e testata via GitHub Actions. Il database D1 e lo schema sono creati. **Non è ancora un servizio pronto per i 200 invitati:** nessun QR reale, Google Drive, Wistia o Web Push collegato.
+
+## Demo online
+
+**[Apri la PWA Matrimonio](https://matrimonio-social.ciemmeserramentisrls.workers.dev/)**
+
+Il pulsante *Esplora la demo* permette di provare la navigazione e la fotocamera. I post demo sono **solo locali e temporanei**. Cloudflare D1 è online ma inviti, archiviazione e notifiche sono ancora da attivare. [Test pubblico HTTP](https://github.com/CzekUns/matrimonio/actions/workflows/smoke-cloudflare.yml).
 
 ## Decisioni di prodotto
 
