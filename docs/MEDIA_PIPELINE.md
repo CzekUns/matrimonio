@@ -17,7 +17,7 @@
 ### Limiti applicati
 - JPEG fino a 12 MiB; WebM/MP4 fino a 25 MiB. Si controllano anche byte effettivi e firma iniziale.
 - Registrazione lato app fermata poco prima di 60 s; dato client dichiarato controllato ma NON considerato sufficiente per la pubblicazione di video. Serve durata verificata lato Drive.
-- Didascalia fino a 280 caratteri. 5 upload `pending/processing` per utente, in attesa di migliorare recupero degli upload interrotti.
+- Didascalia fino a 280 caratteri. Massimo 5 upload recenti `pending/processing` per utente nell'ultima ora. Gli errori di trasferimento passano a `failed` per permettere un nuovo tentativo.
 - Nessun tipo di file scelto dalla galleria e nessun endpoint per caricare URL remoti.
 - Foto/video serviti con `Cache-Control: private, no-store`, solo dietro sessione.
 - MediaRecorder su iPhone/Android necessita collaudo con registrazioni reali di prova.
@@ -46,7 +46,7 @@
 7. Registra esito e dimensioni effettive degli upload; il proxy Drive e la verifica metadata non sono stati collaudati con un account reale. Non attivare l'evento prima dei test su 200 invitati.
 
 ## Vincoli e prossime attività
-- L'upload Worker -> Drive è una sessione **resumable lato Google**, ma il frontend **non riprende dal byte interrotto**. Se la connessione dell'invitato cade, dovrà reinviare il file; aggiungere progress bar, controllo errori e resume per uso reale.
+- Il Worker verifica sempre la dimensione effettiva dei byte, anche se il browser non espone l'header Content-Length. L'upload Worker -> Drive è una sessione **resumable lato Google**, ma il frontend **non riprende dal byte interrotto**. Se la connessione dell'invitato cade, dovrà reinviare il file; aggiungere progress bar, controllo errori e resume per uso reale.
 - Se Drive non produce `videoMediaMetadata.durationMillis` per un formato, il video resta correttamente in `processing`. Occorre implementare un verificatore affidabile alternativo prima di usare quel formato per l'evento.
 - Versione originale Drive streammata dietro Worker non è una distribuzione video low-res ottimizzata. Effettuare test quote e latenza con 200 invitati; valutare Wistia solo dopo un test di link estratti fuori dal social e decisione esplicita sul livello di privacy.
 - Considerare thumbnail ottimizzate, paginazione, rimozione, cleanup degli upload incompleti, strumenti per moderazione e gestione quota Drive.
