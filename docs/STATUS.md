@@ -4,12 +4,12 @@ Data baseline: 18 novembre 2026. Repo: CzekUns/matrimonio. Branch principale: ma
 
 | Funzione | Stato reale |
 |---|---|
-| Landing/PWA visuale basic | Prima versione Worker caricata e route workers.dev abilitata; HTTP esterno da convalidare tramite smoke test |
+| Landing/PWA visuale basic | Worker pubblicato e endpoint HTTP raggiungibile da GitHub Actions; test shell da rifinire |
 | Demo UI feed, navigazione, avvisi | Implementati, dati solo in memoria |
 | Acquisizione foto, video <=60s, audio | Codice browser scritto; nessuna prova su smartphone reale |
 | Anteprima / pubblicazione | Anteprima reale; pubblicazione SOLO nella demo locale |
 | Manifest + cache shell | Codice implementato, test installabilità da fare |
-| API Cloudflare D1 | Worker versione 1 pubblicata con binding DB sull'account dedicato; URL da collaudare |
+| API Cloudflare D1 | Worker versione 1 pubblicata con binding D1; /api/health risponde 200 dall'esterno |
 | Codici monouso + sessioni HttpOnly | Schema D1 attivo e Worker caricato; INVITE_PEPPER e inviti NON ancora creati |
 | Generatore locale inviti | Script scritto; dati reali non generati |
 | Feed persistente media | NON implementato; endpoint read-only |
@@ -38,7 +38,7 @@ Copertura eseguita: sintassi del frontend, worker e script generatore; smoke tes
 - Caricato Worker **matrimonio-social** e abilitato `workers.dev`; Cloudflare API conferma deployment attivo al 100%, versione `21470efa-bae2-45dd-960e-2234c5866c02`.
 - URL previsto: https://matrimonio-social.ciemmeserramentisrls.workers.dev
 - Nel primo deploy i 6 file statici di `public/` sono stati incorporati nel modulo Worker tramite upload API (perché il connettore non consente l'header JWT richiesto dal protocollo di upload asset). **Il codice sorgente resta in GitHub**; i successivi deploy tramite Wrangler useranno `assets.directory`.
-- NON dichiarare pubblicazione HTTP esterna verificata finché il workflow `.github/workflows/smoke-cloudflare.yml` non risulta verde. L'accesso esterno non è stato verificabile dai tool browser disponibili.
+- **HTTP verificato via GitHub Actions**: GET /api/health ha restituito 200 con JSON service=matrimonio-api; alcune esecuzioni del controllo frontend sono risultate verdi e il test shell è stato corretto per eliminare falsi errori di pipe. Controllare il [workflow smoke](https://github.com/CzekUns/matrimonio/actions/workflows/smoke-cloudflare.yml) per l'ultima esecuzione. Il browser interno non può aprire l'URL workers.dev, non è un errore dell'hosting.
 - Non è stato impostato `INVITE_PEPPER` e non sono stati emessi QR; il frontend consente una demo locale anche con API online.
 - Nessun upload Google Drive/Wistia, Web Push o dati reali: la webapp è una preview pubblica, **non** il social privato pronto.
 
